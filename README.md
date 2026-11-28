@@ -6,7 +6,7 @@ Everything happens in your browser. The password is never sent anywhere and neve
 Built for the **CMPS 570 Software Architecture** final project. Main quality attribute: **Security**.
 
 - **Live app:** https://laxmikanthrm.github.io/password-strength-checker/
-- **Report (PDF):** [`docs/report.pdf`](docs/report.pdf)
+- **Report (PDF):** submitted separately on the course site
 - **Decisions:** [`docs/adr/`](docs/adr/)
 
 ![Screenshot](screenshot.png)
