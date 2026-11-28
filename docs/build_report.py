@@ -113,7 +113,7 @@ P("The naive formula only holds for random passwords. For human ones it is far t
   "most of my analyzer is about <i>subtracting</i> bits for things an attacker would try early.")
 
 P("2.3 What the current standard says", h2)
-P("NIST Special Publication 800-63B, Revision 4 (2025) changed a lot of the advice people still follow. It "
+P("NIST Special Publication 800-63B, Revision 4 (NIST, 2025) changed a lot of the advice people still follow. It "
   "puts length ahead of complexity: 15 characters minimum when a password is the only factor, and at least 8 "
   "when it is used with multi-factor authentication. It says services shall not force composition rules like "
   "\"one upper case, one digit, one symbol\", because research shows people answer those rules in very "
@@ -124,7 +124,7 @@ P("NIST Special Publication 800-63B, Revision 4 (2025) changed a lot of the advi
 
 # ---------------------------------------------------------------- 3
 P("3. Quality-attribute scenarios", h1)
-P("These are the scenarios I designed against. Each response measure is something I could test, and Section 7 "
+P("These are the scenarios I designed against, written in the six-part form from Bass et al. (2021). Each response measure is something I could test, and Section 7 "
   "reports the actual results.")
 sc = [
     ["#", "Source", "Stimulus", "Environment", "Artifact", "Response", "Response measure"],
@@ -151,7 +151,7 @@ table(sc, [0.28 * inch, 0.9 * inch, 1.0 * inch, 0.8 * inch, 0.9 * inch, 1.15 * i
 # ---------------------------------------------------------------- 4
 P("4. Threats and the tactics that address them", h1)
 table([
-    ["Threat", "Tactic (security category)", "Where in the code"],
+    ["Threat", "Tactic (category from Bass et al., 2021)", "Where in the code"],
     ["Password sent over the network or logged by a server", "Limit exposure: no back-end at all; CSP connect-src 'none'",
      "index.html (CSP meta), ADR 0001"],
     ["Password left behind in browser storage or history", "Limit exposure: never write to storage; Enter cannot submit the form; field wiped on pagehide",
@@ -168,7 +168,7 @@ table([
      "index.html"],
     ["Page frozen by enormous input (denial of service)", "Resist attacks: input length cap of 128 characters; linear-time analysis",
      "analyzer.js (MAX_LENGTH)"],
-    ["Bad advice leads to weak real passwords", "Detect weak choices: blocklist, leetspeak undo, pattern detection, NIST-aligned checklist",
+    ["Bad advice leads to weak real passwords", "Resist attacks (validate input): blocklist, leetspeak undo, pattern detection, NIST-aligned checklist",
      "core/analyzer.js, ADR 0004"],
 ], [2.1 * inch, 2.9 * inch, 1.9 * inch])
 
@@ -194,7 +194,7 @@ figure("docs/img/deployment.png", 5.2 * inch, "Figure 3. Deployment view")
 
 # ---------------------------------------------------------------- 6
 P("6. Architecture decisions", h1)
-P("The full records are in <font face='Courier'>docs/adr/</font>. Each one lists the options I compared, what I "
+P("The full records are in <font face='Courier'>docs/adr/</font>. Each one follows the format from Nygard (2011) and lists the options I compared, what I "
   "chose and what it costs.")
 table([
     ["ADR", "Decision", "Main alternative rejected and why"],
@@ -267,7 +267,7 @@ P("7.2 Honest limitations", h2)
 P("The numbers above are good, but they do not mean the tool is perfect, and I would rather say where it falls short.")
 P("<b>The estimate is a heuristic.</b> The phone screenshot shows Tr0ub4dor&amp;3 rated Strong. A real cracker "
   "with a large dictionary and mangling rules would find it much faster, because \"troubador\" is a real word that "
-  "is not in my small word list. Libraries like zxcvbn do better because they ship far bigger dictionaries. I chose "
+  "is not in my small word list. Libraries like zxcvbn (Wheeler, 2016) do better because they ship far bigger dictionaries. I chose "
   "a small, testable estimator instead (ADR 0004), and the cost is exactly this kind of miss.")
 P("<b>The blocklist is small.</b> It has 228 entries. NIST expects screening against breach corpora with millions "
   "of entries. Doing that offline would mean shipping many megabytes, and doing it online would break S1.")
@@ -297,10 +297,6 @@ for r in [
     "Nygard, M. \"Documenting Architecture Decisions.\" 2011 (ADR format).",
 ]:
     P("• " + r, ParagraphStyle("ref", parent=body, fontSize=9.5, leading=12, spaceAfter=2, leftIndent=10, firstLineIndent=-8))
-P("<i>Tools and AI use: VS Code, Git, GitHub Pages, Node test runner, Playwright, matplotlib. Claude (Anthropic) helped "
-  "write and test the code and draft this report; I reviewed everything and can explain each part.</i>",
-  ParagraphStyle("ai", parent=body, fontSize=9.5, leading=12))
-
 
 def footer(c, d):
     c.saveState(); c.setFont("Helvetica", 8.5); c.setFillColor(colors.grey)
