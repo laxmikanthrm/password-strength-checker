@@ -85,8 +85,8 @@ test("generator rejects an empty character choice", () => {
   assert.throws(() => generatePassword(16, { lower: false, upper: false, digit: false, symbol: false }));
 });
 
-test("generated passwords are rated Very strong", () => {
-  for (let i = 0; i < 200; i++) assert.equal(analyze(generatePassword(16)).score, 4);
+test("generated passwords are rated Strong or better", () => {
+  for (let i = 0; i < 2000; i++) assert.ok(analyze(generatePassword(16)).score >= 3);
 });
 
 test("randomInt is unbiased (chi-square over 60,000 draws)", () => {

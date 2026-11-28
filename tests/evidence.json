@@ -1,0 +1,45 @@
+{
+  "S1_confidentiality": {
+    "passwords_typed": 20,
+    "keystrokes": 268,
+    "requests_on_load": 7,
+    "load_request_urls": [
+      "/",
+      "/style.css",
+      "/src/main.js",
+      "/src/core/analyzer.js",
+      "/src/core/generator.js",
+      "/src/ui/view.js",
+      "/src/core/blocklist.js"
+    ],
+    "requests_while_typing": 0,
+    "storage_after_use": {
+      "localStorage": 0,
+      "sessionStorage": 0,
+      "cookies": 0,
+      "indexedDB": 0,
+      "url": "http://localhost:8000/"
+    }
+  },
+  "S2_injection": {
+    "payloads": 5,
+    "script_ran": false,
+    "injected_elements": 0
+  },
+  "S4_csp_blocks_inline_script": true,
+  "S4_csp_header": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'",
+  "S3_performance": {
+    "typical_16_chars_ms": 0.0067,
+    "max_128_chars_ms": 0.0194,
+    "pasted_10000_chars_ms": 0.019,
+    "field_length_after_10000_char_paste": 128,
+    "paste_round_trip_ms": 4.0
+  },
+  "S5_idle_clear": {
+    "value_after_2min": "",
+    "notice": "Cleared after 2 minutes of inactivity."
+  },
+  "console_errors": [
+    "Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-vk6ZCpkuTnNN/9o3zttcE21uJ0ghMKkRmJpEZnH4l10='), or a nonce ('nonce-...') is required to enable inline execution. The action has been blocked."
+  ]
+}
