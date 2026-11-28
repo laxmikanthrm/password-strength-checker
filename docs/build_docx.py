@@ -153,7 +153,7 @@ def walk(f):
             doc.add_heading(re.sub("<[^>]+>", "", f.text), level=1)
         elif n == "h2":
             doc.add_heading(re.sub("<[^>]+>", "", f.text), level=2)
-        elif n == "ref":
+        elif n in ("ref", "li"):
             p = doc.add_paragraph(style="List Bullet")
             fill(p, f.text.lstrip("• "))
         else:

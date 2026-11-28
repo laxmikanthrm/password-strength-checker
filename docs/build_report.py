@@ -50,27 +50,41 @@ def figure(path, width, caption):
 
 # ---------------------------------------------------------------- title
 P("Password Strength Checker", title)
-P("CMPS 570 Software Architecture · Final Project Report · Laxmikanth · November 28, 2026", sub)
+P("CMPS 570 Software Architecture · Final Project Report · Laxmikanth Malreddy · November 28, 2026", sub)
 P("Main quality attribute: <b>Security</b> &nbsp;|&nbsp; Live app: laxmikanthrm.github.io/password-strength-checker "
   "&nbsp;|&nbsp; Code: github.com/laxmikanthrm/password-strength-checker", sub)
 story.append(Spacer(1, 8))
 
 # ---------------------------------------------------------------- 1
 P("1. Introduction", h1)
-P("Most people pick passwords that feel random but are not. Attackers know this, and their tools are built "
-  "around the habits we all share: a dictionary word, a capital letter at the front, a year or a \"!\" at the end. "
-  "I built a small web app that checks a password as you type, explains in plain words what is weak about it, "
-  "and can generate a better one.")
-P("There is an irony in this kind of tool. To use it, you have to type a real password into a web page. If the "
-  "page sends that password somewhere, logs it, or lets a script read it, the checker has made you less safe, "
-  "not more. That is why I chose <b>security</b> as the quality attribute that drives the whole architecture. "
-  "The question I kept asking was simple: <i>can I show, with evidence, that the password never leaves the "
-  "device and cannot be stolen by the page itself?</i>")
+P("I picked this project partly because I have reused the same weak password on more sites than I would like "
+  "to admit, and I wanted to understand what actually makes a password strong. On the surface the app is simple. "
+  "You type a password, a meter fills up, and a short list tells you what is wrong with it and how to fix it. "
+  "If you want, it will also generate a new password for you.")
+P("The catch is that a strength checker asks people to type a real password into a web page. If that page sent "
+  "the password to a server, saved it, or let a stray script read it, the tool would be causing the problem it "
+  "is supposed to help with. So I made <b>security</b> the quality attribute behind every architecture decision, "
+  "and I gave myself one test to pass: I should be able to <i>prove</i>, with measurements rather than promises, "
+  "that the password never leaves the browser and that the page cannot be turned against the user.")
+P("Section 2 covers the theory I needed before writing any code. Sections 3 to 6 are the architecture: "
+  "scenarios, threats and tactics, the three views, and the decisions. Section 7 shows the measured results, "
+  "including what went wrong while building it and where the design still falls short. The table below shows where "
+  "each part of the grading rubric is answered.")
+table([
+    ["Rubric criterion", "Where to find it"],
+    ["Working application", "Live app and repository links at the top; Figure 4; Section 7"],
+    ["Quality-attribute scenarios", "Section 3: five six-part scenarios with measurable response measures"],
+    ["Architecture views", "Section 5: context (Fig. 1), component (Fig. 2) and deployment (Fig. 3) views"],
+    ["Decisions and tactics (ADRs)", "Section 4 (tactics per threat), Section 6 and docs/adr/ (four ADRs)"],
+    ["Quality-attribute evidence", "Section 7: measured results against each response measure, plus limitations"],
+    ["Code structure, repository, deployment", "Section 5.2 (folders match components), Section 5.3, README in the repository"],
+], [2.2 * inch, 4.7 * inch])
 
 # ---------------------------------------------------------------- 2
 P("2. Background theory", h1)
 P("2.1 How passwords are actually cracked", h2)
-P("There are two very different situations. In an <b>online attack</b> the attacker types guesses into a real "
+P("When I started, I assumed the main danger was someone trying every possible combination. Reading about how "
+  "real cracking works changed that picture. There are two very different situations. In an <b>online attack</b> the attacker types guesses into a real "
   "login form. Sites slow this down with rate limits and lockouts, so maybe ten guesses a second is realistic. "
   "In an <b>offline attack</b> the attacker has already stolen the database of password hashes, so there is no "
   "one to slow them down. With a fast hash such as unsalted MD5 or SHA-1 and a few GPUs, ten billion guesses a "
@@ -231,7 +245,25 @@ story.append(KeepTogether([
               "character types. Right: phone layout.", cap)]))
 story.append(Spacer(1, 6))
 
-P("7.1 Honest limitations", h2)
+P("7.1 Problems I ran into while building it", h2)
+P("Building it was not smooth, and four mistakes in particular changed the code. Two were caught by unit tests, one by reading my own security policy, and one by looking at a screenshot:")
+for t in [
+    "<b>Password123! slipped through at first.</b> My first version undid leetspeak before removing the digits at the "
+    "end, so \"123!\" turned into the letters \"izei\" and the word \"password\" was no longer found. A unit test failed, "
+    "and I changed the order: strip the number and symbol tail first, then undo the swaps.",
+    "<b>My own security rule broke my form.</b> I had put a tiny inline handler on the form to stop Enter from submitting "
+    "it. The Content-Security-Policy I wrote blocks all inline scripts, so the handler would never have run. I moved it "
+    "into main.js, which is where it belonged anyway.",
+    "<b>Passphrases were scored as if they were random letters.</b> \"correct horse battery staple\" came out at 133 bits, "
+    "which is far too high, because an attacker guesses whole words, not letters. I added a rule that counts about 12.9 bits "
+    "per word, the value for a 7,776-word Diceware list. The same phrase now scores 54 bits.",
+    "<b>A test failed once in a few thousand runs.</b> I had asserted that every generated password is Very strong. "
+    "Now and then the random characters happened to contain a short run like \"abc\", which the analyzer rightly "
+    "penalises. I ran 100,000 passwords to see how often (3 times) and changed the test to Strong or better.",
+]:
+    P("• " + t, ParagraphStyle("li", parent=body, leftIndent=12, firstLineIndent=-8, spaceAfter=3))
+
+P("7.2 Honest limitations", h2)
 P("The numbers above are good, but they do not mean the tool is perfect, and I would rather say where it falls short.")
 P("<b>The estimate is a heuristic.</b> The phone screenshot shows Tr0ub4dor&amp;3 rated Strong. A real cracker "
   "with a large dictionary and mangling rules would find it much faster, because \"troubador\" is a real word that "
@@ -246,13 +278,15 @@ P("<b>Some protections are best-effort.</b> GitHub Pages cannot send custom HTTP
 
 # ---------------------------------------------------------------- 8
 P("8. Conclusion", h1)
-P("The main lesson for me was that the security of this app comes mostly from what it does <i>not</i> have: no "
-  "server, no storage, no dependencies, no way to open a network connection. Each of those absences was a "
-  "deliberate decision, recorded in an ADR, and each one is backed by a measurement instead of a promise. The "
-  "layered structure helped too. Because the core is pure, I could test the scoring and the randomness "
-  "thoroughly, and because only one module touches the page, checking for injection was a short job. If I kept "
-  "working on it, I would add a larger compressed word list loaded on demand and a k-anonymity breach lookup "
-  "that the user has to switch on themselves, so the default stays fully offline.")
+P("What surprised me most is that the security of this app comes mainly from what it leaves out: no server, no "
+  "storage, no outside libraries, and no way to open a network connection. Each of those was a deliberate choice, "
+  "written down in an ADR, and each one is backed by a number I measured rather than a claim. The layered "
+  "structure paid off as well. Because the core never touches the page, I could test the scoring and the "
+  "randomness in Node in under a second, and because only one file writes to the page, checking for injection "
+  "took minutes instead of hours.")
+P("If I had another two weeks, I would load a much larger word list on demand to fix the Tr0ub4dor&amp;3 problem, and "
+  "add an optional breach check using the k-anonymity method, switched off by default so the app still works fully "
+  "offline unless the user chooses otherwise.")
 
 P("References", h1)
 for r in [
@@ -276,5 +310,5 @@ def footer(c, d):
 
 SimpleDocTemplate("docs/report.pdf", pagesize=letter, leftMargin=0.8 * inch, rightMargin=0.8 * inch,
                   topMargin=0.7 * inch, bottomMargin=0.8 * inch, title="Password Strength Checker - Architecture Report",
-                  author="Laxmikanth").build(story, onFirstPage=footer, onLaterPages=footer)
+                  author="Laxmikanth Malreddy").build(story, onFirstPage=footer, onLaterPages=footer)
 print("built")
