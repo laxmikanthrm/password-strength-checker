@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Security tactic: only our own files may load; no network requests, no inline scripts -->
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Password Strength Checker</title>
+  <meta name="description" content="Check how strong a password is. Everything runs in your browser; nothing is sent or saved.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <h1>Password Strength Checker</h1>
+    <p class="privacy">🔒 Runs only in your browser. Your password is never sent or saved.</p>
+
+    <form id="pw-form" class="pw-form" autocomplete="off">
+      <label for="password">Password</label>
+      <div class="pw-row">
+        <input id="password" type="password" autocomplete="off" autocapitalize="off"
+               autocorrect="off" spellcheck="false" placeholder="Type or paste a password"
+               aria-describedby="strength-label">
+        <button type="button" id="toggle" aria-pressed="false" aria-controls="password">Show</button>
+      </div>
+    </form>
+
+    <div id="meter" class="meter" role="meter" aria-label="Password strength"
+         aria-valuemin="0" aria-valuemax="5" aria-valuenow="0" data-score="none">
+      <div id="meter-bar" class="meter-bar"></div>
+    </div>
+    <p id="strength-label" class="strength-label" aria-live="polite">Type a password to check it</p>
+
+    <dl class="stats">
+      <div><dt>Estimated strength</dt><dd id="bits">–</dd></div>
+      <div><dt>Time to guess online<br><small>(rate-limited, 10 guesses/s)</small></dt><dd id="online-time">–</dd></div>
+      <div><dt>Time to guess offline<br><small>(leaked hash, 10 billion guesses/s)</small></dt><dd id="offline-time">–</dd></div>
+    </dl>
+
+    <h2>Checklist</h2>
+    <ul id="checks" class="checks"></ul>
+
+    <ul id="problems" class="problems" hidden></ul>
+
+    <h2>Tips</h2>
+    <ul id="tips" class="tips"></ul>
+
+    <section class="generator" aria-labelledby="gen-title">
+      <h2 id="gen-title">Generate a strong password</h2>
+      <label class="slider">Length: <output id="gen-length-out" for="gen-length">16</output>
+        <input id="gen-length" type="range" min="8" max="64" value="16">
+      </label>
+      <div class="sets">
+        <label><input type="checkbox" data-set="lower" checked> a–z</label>
+        <label><input type="checkbox" data-set="upper" checked> A–Z</label>
+        <label><input type="checkbox" data-set="digit" checked> 2–9</label>
+        <label><input type="checkbox" data-set="symbol" checked> !@#</label>
+      </div>
+      <div class="actions">
+        <button type="button" id="generate" class="primary">Generate</button>
+        <button type="button" id="copy">Copy</button>
+        <button type="button" id="clear">Clear</button>
+      </div>
+    </section>
+
+    <p id="notice" class="notice" role="status" aria-live="polite"></p>
+    <footer>Version 1.0.0 · CMPS 570 Final Project</footer>
+  </main>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
